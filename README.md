@@ -1,5 +1,9 @@
 # scribe-skill
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-1.0.0-green.svg)](CHANGELOG.md)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
 A portable AI agent skill for documentation completeness. Drop it into any project, invoke it after completing work, and it ensures every documentation artifact exists, is current, and is discoverable.
 
 ## What it does
@@ -66,6 +70,42 @@ Scribe ships with 6 generic artifact models:
 | Documentation | Index entry, frontmatter, cross-references |
 
 **To customize:** Fork this repo, edit the artifact models in `SKILL.md` to match your project's file structure and conventions. The protocol stays the same — only the "what complete means" definitions change.
+
+## Quick install with Make
+
+```bash
+# Clone and install into your project
+git clone https://github.com/willemshepherd/scribe-skill.git
+cd scribe-skill
+make install-kiro PROJECT=/path/to/your/project
+
+# Or for other platforms:
+make install-claude PROJECT=/path/to/your/project
+make install-cursor PROJECT=/path/to/your/project
+make install-generic PROJECT=/path/to/your/project
+```
+
+## Examples
+
+See adapted SKILL.md files for specific project types:
+
+- [`examples/node-project/`](examples/node-project/SKILL.md) — Node.js/TypeScript with barrel exports, Vitest, OpenAPI
+- [`examples/python-monorepo/`](examples/python-monorepo/SKILL.md) — Python packages with MkDocs, pyproject.toml, FastAPI
+- [`examples/ci/`](examples/ci/scribe-audit.yml) — GitHub Actions workflow for audit-only mode in PRs
+
+## Testing
+
+A test fixture lives in [`test/`](test/) with a minimal undocumented module and a checklist of what scribe should produce:
+
+```bash
+make test  # validates project structure
+```
+
+To test scribe itself: copy `test/fixture/` to a temp dir, run scribe against it, and compare results to [`test/expected-artifacts.md`](test/expected-artifacts.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on submitting artifact models, protocol improvements, and CI integrations.
 
 ## Design principles
 

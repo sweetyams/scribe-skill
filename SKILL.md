@@ -1,6 +1,10 @@
 ---
 name: scribe
+version: 1.0.0
+author: Willem Shepherd
 description: "Documentation completeness audit and fix-in-place. Detects what type of work was done, applies the correct artifact model, finds gaps, and fills them — no reporting without fixing. Framework-agnostic: works on any codebase with any AI agent."
+tags: [documentation, audit, completeness, developer-tools, skill]
+compatible_with: [kiro, claude-code, cursor, copilot, aider, continue]
 ---
 
 # Scribe

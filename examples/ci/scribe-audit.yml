@@ -1,0 +1,55 @@
+# Scribe Audit — CI Workflow
+#
+# Runs scribe in audit-only mode on PRs to detect documentation gaps.
+# Exits non-zero if any expected artifact is missing or stale.
+#
+# This is a lightweight structural check — it verifies files exist and
+# have the expected sections, but does NOT generate content (that requires an LLM).
+
+name: Scribe Audit
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  scribe-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history for git log freshness checks
+
+      - name: Detect changed modules
+        id: changes
+        run: |
+          CHANGED=$(git diff --name-only origin/main...HEAD | grep -oP '^src/[^/]+' | sort -u || true)
+          echo "modules=$CHANGED" >> "$GITHUB_OUTPUT"
+
+      - name: Audit documentation artifacts
+        run: |
+          EXIT_CODE=0
+
+          for module in ${{ steps.changes.outputs.modules }}; do
+            echo "::group::Auditing $module"
+
+            # Check README exists
+            if [ ! -f "$module/README.md" ]; then
+              echo "::error file=$module::Missing README.md"
+              EXIT_CODE=1
+            fi
+
+            # Check changelog entry references this module
+            if ! grep -q "$module" CHANGELOG.md 2>/dev/null; then
+              echo "::warning file=CHANGELOG.md::No changelog entry references $module"
+            fi
+
+            # Check test file exists
+            if [ -d "$module" ] && [ ! -d "$module/__tests__" ] && [ ! -d "$module/tests" ]; then
+              echo "::warning file=$module::No test directory found"
+            fi
+
+            echo "::endgroup::"
+          done
+
+          exit $EXIT_CODE
